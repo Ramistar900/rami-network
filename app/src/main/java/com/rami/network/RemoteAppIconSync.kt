@@ -75,7 +75,7 @@ internal object RemoteAppIconSync {
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {
                 val pinned = runCatching {
-                    ShortcutManagerCompat.getPinnedShortcuts(context).any { it.id == SHORTCUT_ID }
+                    ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED).any { it.id == SHORTCUT_ID }
                 }.getOrDefault(false)
                 if (pinned) {
                     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -104,7 +104,7 @@ internal object RemoteAppIconSync {
 
     suspend fun syncIfPinned(context: Context): Boolean = withContext(Dispatchers.IO) {
         val pinned = runCatching {
-            ShortcutManagerCompat.getPinnedShortcuts(context).any { it.id == SHORTCUT_ID }
+            ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED).any { it.id == SHORTCUT_ID }
         }.getOrDefault(false)
         if (!pinned) return@withContext true
         val latest = runCatching { downloadLatestIcon() }.getOrElse { return@withContext false }
